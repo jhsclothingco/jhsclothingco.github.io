@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JHS CLOTHING CO. — Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f6f3ec;
+      --paper-2: #ebe6da;
+      --ink: #111114;
+      --muted: #646058;
+      --gold: #c6972c;
+      --burgundy: #5d1822;
+      --line: rgba(17, 17, 20, 0.14);
+      --ok: #16794f;
+      --warn: #b7791f;
+      --bad: #b00020;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .wrap { max-width: 1280px; margin: 0 auto; }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .font-royal { font-family: "Cinzel", serif; letter-spacing: 2px; }
+
+    .btn {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-burgundy { background: var(--burgundy); }
+    .btn-del { background: var(--bad); color: #fff; border: none; padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 0.75rem; }
+    .btn-sm { background: var(--paper-2); color: var(--ink); border: 1px solid var(--line); padding: 4px 9px; border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 0.8rem; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+    .kpi .val { font-size: 1.55rem; font-weight: 700; margin-top: 4px; display: flex; align-items: center; gap: 8px; }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #16a34a;
+      animation: pulse 1.5s infinite;
+      display: inline-block;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(22, 163, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; margin-bottom: 20px; }
+    .price-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 18px; }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.72rem; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 0.9rem; background: #fff; font-family: inherit; }
+    .field textarea { min-height: 74px; resize: vertical; }
+
+    .img-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .img-slot { border: 1px solid var(--line); border-radius: 6px; padding: 10px; background: var(--paper); }
+    .img-slot-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .img-slot input[type="file"] { width: 100%; font-size: 0.75rem; margin-bottom: 6px; }
+    .img-slot input[type="url"] { padding: 7px 8px; font-size: 0.8rem; }
+    .slot-preview { width: 100%; height: 76px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); margin-top: 6px; background: #fff; display: none; }
+    .slot-preview.show { display: block; }
+
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+
+    .prod-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+    .price-old { text-decoration: line-through; color: var(--muted); font-size: 0.76rem; margin-left: 6px; }
+    .price-now { font-size: 0.95rem; font-weight: 700; color: var(--burgundy); margin-left: 6px; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; background: var(--paper-2); color: var(--ink); margin-left: 6px; }
+    .b-ok { background: #e6f6ee; color: var(--ok); }
+    .b-low { background: #fef3c7; color: var(--warn); }
+    .b-out { background: #fee2e2; color: var(--bad); }
+
+    .stock-ctrl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .stock-ctrl input { width: 64px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 4px; font-size: 0.8rem; text-align: center; }
+
+    .lock { max-width: 420px; margin: 64px auto; background: #fff; border: 1.5px solid var(--gold); border-radius: 10px; padding: 24px; text-align: center; }
+    .note { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+
+    @media (max-width: 900px) {
+      .grid-2, .price-row, .img-slots { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .card { padding: 14px; }
+      .top-actions { width: 100%; }
+      .top-actions .btn, .top-actions .btn-del { flex: 1 1 calc(50% - 6px); }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .prod-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div id="lock-screen" class="lock">
+    <h2 class="font-royal" style="margin-bottom:8px;">JHS ADMIN</h2>
+    <p style="color:var(--muted); font-size:0.86rem; margin-bottom:16px;">Enter Admin PIN (default: <code>2027</code>)</p>
+    <div class="field"><input type="password" id="pin-input" placeholder="PIN"></div>
+    <button class="btn btn-burgundy" style="width:100%;" onclick="unlockAdmin()">Unlock Panel</button>
+  </div>
+
+  <div id="panel" class="wrap" style="display:none;">
+    <div class="top">
+      <div>
+        <div class="font-royal" style="font-size:1.15rem; font-weight:700;">JHS ADMIN PANEL</div>
+        <div style="font-size:0.8rem; color:var(--muted);">Real-Time Firebase Sync • Visitors • Stock • Orders</div>
+      </div>
+      <div class="top-actions">
+        <a class="btn" href="index.html">← Storefront</a>
+        <button class="btn" onclick="clearTraffic()">Reset Traffic</button>
+        <button class="btn-del" onclick="clearAllProducts()">Clear Products</button>
+        <button class="btn-del" onclick="clearAllOrders()">Clear Orders</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card">
+      <h3 style="margin-bottom:6px;">Active Visitors (Firebase Realtime)</h3>
+      <p class="note">Updates automatically when someone opens or closes <code>index.html</code>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Visitor ID</th><th>City</th><th>Country</th><th>Page</th><th>Joined At</th></tr></thead>
+          <tbody id="live-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Upload Product (Up to 4 Colors)</h3>
+        <form onsubmit="addProduct(event)">
+          <div class="field"><label>Product Name</label><input type="text" id="p-name" required placeholder="Royal Velvet Kurta"></div>
+          <div class="field"><label>Description</label><textarea id="p-desc" required placeholder="Clean stitching and comfy fabric."></textarea></div>
+          <div class="price-row">
+            <div class="field"><label>Compare Price (PKR)</label><input type="number" id="p-old-price" min="0" placeholder="12500"></div>
+            <div class="field"><label>Our Price (PKR)</label><input type="number" id="p-price" min="1" required placeholder="8900"></div>
+          </div>
+          <div class="price-row">
+            <div class="field">
+              <label>Category</label>
+              <select id="p-category" required>
+                <option value="boys">Boys</option>
+                <option value="girls">Girls</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Initial Stock Qty</label>
+              <input type="number" id="p-stock" min="0" value="10" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Product Images (Color 1 = Main)</label>
+            <div class="img-slots">
+              <div class="img-slot">
+                <div class="img-slot-head"><span>Color 1</span><button type="button" class="btn-sm" onclick="clearSlot(0)">Clear</button></div>
+                <input type="file" id="p-file-0" accept="image/*" onchange="previewSlotFile(0, this)">
+                <input type="url" id="p-url-0" placeholder="Or URL 1" oninput="previewSlotUrl(0, this.value)">
+                <img id="p-prev-0" class="slot-preview" alt="Color 1 preview">
+              </div>
+              <div class="img-slot">
+                <div class="img-slot-head"><span>Color 2</span><button type="button" class="btn-sm" onclick="clearSlot(1)">Clear</button></div>
+                <input type="file" id="p-file-1" accept="image/*" onchange="previewSlotFile(1, this)">
+                <input type="url" id="p-url-1" placeholder="Or URL 2" oninput="previewSlotUrl(1, this.value)">
+                <img id="p-prev-1" class="slot-preview" alt="Color 2 preview">
+              </div>
+              <div class="img-slot">
+                <div class="img-slot-head"><span>Color 3</span><button type="button" class="btn-sm" onclick="clearSlot(2)">Clear</button></div>
+                <input type="file" id="p-file-2" accept="image/*" onchange="previewSlotFile(2, this)">
+                <input type="url" id="p-url-2" placeholder="Or URL 3" oninput="previewSlotUrl(2, this.value)">
+                <img id="p-prev-2" class="slot-preview" alt="Color 3 preview">
+              </div>
+              <div class="img-slot">
+                <div class="img-slot-head"><span>Color 4</span><button type="button" class="btn-sm" onclick="clearSlot(3)">Clear</button></div>
+                <input type="file" id="p-file-3" accept="image/*" onchange="previewSlotFile(3, this)">
+                <input type="url" id="p-url-3" placeholder="Or URL 4" oninput="previewSlotUrl(3, this.value)">
+                <img id="p-prev-3" class="slot-preview" alt="Color 4 preview">
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-burgundy" style="width:100%;" type="submit">Publish Product</button>
+        </form>
+        <div id="uploaded-list" style="margin-top:14px; font-size:0.82rem;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Unique Visitors & Cities</h3>
+        <div class="table-wrap" style="max-height:360px;">
+          <table>
+            <thead><tr><th>Visitor</th><th>City</th><th>Country</th><th>Visits</th><th>Last Seen</th><th>Action</th></tr></thead>
+            <tbody id="traffic-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px;">Stock Control Overview</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Status</th><th>Adjust Qty</th></tr></thead>
+          <tbody id="stock-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px;">Customer Orders</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Customer</th><th>City</th><th>Item</th><th>Total</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var LS_ORDERS = "jhs_orders_v1";
+    var LS_PRODUCTS = "jhs_products_v1";
+    var LS_TRAFFIC = "jhs_traffic_v1";
+    var slotFiles = ["", "", "", ""];
+    var latestLiveCount = 0;
+
+    function unlockAdmin() {
+      var pin = document.getElementById("pin-input").value;
+      if (pin === "2027") {
+        document.getElementById("lock-screen").style.display = "none";
+        document.getElementById("panel").style.display = "block";
+        renderAll();
+      } else {
+        alert("Wrong PIN");
+      }
+    }
+
+    function setPreview(idx, src) {
+      var prev = document.getElementById("p-prev-" + idx);
+      if (!prev) return;
+      if (src) {
+        prev.src = src;
+        prev.classList.add("show");
+      } else {
+        prev.removeAttribute("src");
+        prev.classList.remove("show");
+      }
+    }
+
+    function previewSlotFile(idx, inp) {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        slotFiles[idx] = reader.result;
+        setPreview(idx, reader.result);
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function previewSlotUrl(idx, val) {
+      var clean = (val || "").trim();
+      setPreview(idx, clean || slotFiles[idx] || "");
+    }
+
+    function clearSlot(idx) {
+      slotFiles[idx] = "";
+      document.getElementById("p-file-" + idx).value = "";
+      document.getElementById("p-url-" + idx).value = "";
+      setPreview(idx, "");
+    }
+
+    function collectProductImages() {
+      var imgs = [];
+      for (var i = 0; i < 4; i++) {
+        var urlVal = document.getElementById("p-url-" + i).value.trim();
+        var chosen = slotFiles[i] || urlVal;
+        if (chosen) imgs.push(chosen);
+      }
+      if (imgs.length === 0) imgs.push("https://placehold.co/600x700/111114/f4d683?text=JHS");
+      return imgs;
+    }
+
+    function addProduct(e) {
+      e.preventDefault();
+      var images = collectProductImages();
+      var price = Number(document.getElementById("p-price").value);
+      var rawOld = Number(document.getElementById("p-old-price").value);
+      var comparePrice = rawOld > price ? rawOld : 0;
+      var stock = Math.max(0, Number(document.getElementById("p-stock").value || 0));
+
+      var newProd = {
+        id: "p-" + Date.now(),
+        name: document.getElementById("p-name").value.trim(),
+        description: document.getElementById("p-desc").value.trim(),
+        price: price,
+        comparePrice: comparePrice,
+        stock: stock,
+        category: document.getElementById("p-category").value,
+        img: images[0],
+        images: images,
+        createdAt: Date.now()
+      };
+
+      var list = JSON.parse(localStorage.getItem(LS_PRODUCTS)) || [];
+      list.unshift(newProd);
+      localStorage.setItem(LS_PRODUCTS, JSON.stringify(list));
+      if (window.saveProductToFirebase) window.saveProductToFirebase(newProd);
+
+      e.target.reset();
+      for (var i = 0; i < 4; i++) {
+        slotFiles[i] = "";
+        setPreview(i, "");
+      }
+      document.getElementById("p-stock").value = 10;
+      renderAll();
+    }
+
+    function findProduct(list, id) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === id) return list[i];
+      }
+      return null;
+    }
+
+    function changeStock(id, delta) {
+      var list = JSON.parse(localStorage.getItem(LS_PRODUCTS)) || [];
+      var p = findProduct(list, id);
+      if (!p) return;
+      p.stock = Math.max(0, Number(p.stock || 0) + delta);
+      localStorage.setItem(LS_PRODUCTS, JSON.stringify(list));
+      if (window.updateStockInFirebase) window.updateStockInFirebase(id, p.stock);
+      renderAll();
+    }
+
+    function setStock(id, val) {
+      var list = JSON.parse(localStorage.getItem(LS_PRODUCTS)) || [];
+      var p = findProduct(list, id);
+      if (!p) return;
+      p.stock = Math.max(0, Number(val || 0));
+      localStorage.setItem(LS_PRODUCTS, JSON.stringify(list));
+      if (window.updateStockInFirebase) window.updateStockInFirebase(id, p.stock);
+      renderAll();
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("Delete this product?")) return;
+      var list = JSON.parse(localStorage.getItem(LS_PRODUCTS)) || [];
+      list = list.filter(function (p) { return p.id !== id; });
+      localStorage.setItem(LS_PRODUCTS, JSON.stringify(list));
+      if (window.deleteProductFromFirebase) window.deleteProductFromFirebase(id);
+      renderAll();
+    }
+
+    function clearAllProducts() {
+      if (!confirm("Delete ALL uploaded products?")) return;
+      localStorage.setItem(LS_PRODUCTS, JSON.stringify([]));
+      if (window.clearProductsInFirebase) window.clearProductsInFirebase();
+      renderAll();
+    }
+
+    function updateStatus(id, status) {
+      var orders = JSON.parse(localStorage.getItem(LS_ORDERS)) || [];
+      for (var i = 0; i < orders.length; i++) {
+        if (orders[i].id === id) {
+          orders[i].status = status;
+          break;
+        }
+      }
+      localStorage.setItem(LS_ORDERS, JSON.stringify(orders));
+      renderAll();
+      if (window.syncOrderStatusToFirebase) window.syncOrderStatusToFirebase(id, status);
+    }
+
+    function deleteOrder(id) {
+      if (!confirm("Delete order " + id + "?")) return;
+      var orders = JSON.parse(localStorage.getItem(LS_ORDERS)) || [];
+      orders = orders.filter(function (o) { return o.id !== id; });
+      localStorage.setItem(LS_ORDERS, JSON.stringify(orders));
+      renderAll();
+      if (window.deleteOrderFromFirebase) window.deleteOrderFromFirebase(id);
+    }
+
+    function clearAllOrders() {
+      if (!confirm("Clear ALL orders?")) return;
+      localStorage.setItem(LS_ORDERS, JSON.stringify([]));
+      renderAll();
+      if (window.clearOrdersInFirebase) window.clearOrdersInFirebase();
+    }
+
+    function deleteTrafficRow(fbKey) {
+      if (window.deleteTrafficFromFirebase) window.deleteTrafficFromFirebase(fbKey);
+    }
+
+    function clearTraffic() {
+      if (!confirm("Reset all traffic logs?")) return;
+      localStorage.setItem(LS_TRAFFIC, JSON.stringify([]));
+      if (window.clearTrafficInFirebase) window.clearTrafficInFirebase();
+      renderAll();
+    }
+
+    function stockBadge(qty) {
+      var q = Number(qty || 0);
+      if (q <= 0) return '<span class="badge b-out">Out of Stock</span>';
+      if (q <= 3) return '<span class="badge b-low">Low (' + q + ')</span>';
+      return '<span class="badge b-ok">In Stock (' + q + ')</span>';
+    }
+
+    function cleanPlace(val) {
+      return val && val !== "-" && val !== "Unknown" ? val : "-";
+    }
+
+    function renderAll() {
+      var orders = JSON.parse(localStorage.getItem(LS_ORDERS)) || [];
+      var traffic = JSON.parse(localStorage.getItem(LS_TRAFFIC)) || [];
+      var prods = JSON.parse(localStorage.getItem(LS_PRODUCTS)) || [];
+
+      var cityMap = {};
+      var outOfStock = 0;
+      for (var i = 0; i < traffic.length; i++) {
+        var c = cleanPlace(traffic[i].city);
+        if (c !== "-") cityMap[c] = true;
+      }
+      for (var j = 0; j < prods.length; j++) {
+        if (Number(prods[j].stock || 0) <= 0) outOfStock++;
+      }
+
+      document.getElementById("kpis").innerHTML =
+        '<div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">LIVE NOW</div><div class="val"><span class="live-dot"></span><span id="live-count-val">' + latestLiveCount + '</span></div></div>' +
+        '<div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">ORDERS</div><div class="val">' + orders.length + '</div></div>' +
+        '<div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">VISITORS</div><div class="val">' + traffic.length + '</div></div>' +
+        '<div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">CITIES</div><div class="val">' + Object.keys(cityMap).length + '</div></div>' +
+        '<div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">OUT OF STOCK</div><div class="val">' + outOfStock + '</div></div>';
+
+      var tHtml = "";
+      for (var t = 0; t < traffic.length; t++) {
+        var row = traffic[t];
+        tHtml +=
+          "<tr>" +
+            "<td><code>" + (row.uid || row.key || "-") + "</code></td>" +
+            "<td>" + cleanPlace(row.city) + "</td>" +
+            "<td>" + cleanPlace(row.country) + "</td>" +
+            "<td>" + Number(row.visits || 1) + "</td>" +
+            "<td>" + (row.lastSeen || row.time || "-") + "</td>" +
+            "<td><button class=\"btn-del\" onclick=\"deleteTrafficRow('" + (row.key || "") + "')\">Delete</button></td>" +
+          "</tr>";
+      }
+      document.getElementById("traffic-body").innerHTML = tHtml || '<tr><td colspan="6">No visitors yet</td></tr>';
+
+      var sHtml = "";
+      for (var p = 0; p < prods.length; p++) {
+        var item = prods[p];
+        var q = Number(item.stock || 0);
+        sHtml +=
+          "<tr>" +
+            "<td><strong>" + item.name + "</strong></td>" +
+            '<td><span class="badge">' + (item.category || "boys") + "</span></td>" +
+            "<td>PKR " + Number(item.price).toLocaleString() + "</td>" +
+            "<td>" + stockBadge(q) + "</td>" +
+            '<td><div class="stock-ctrl">' +
+              '<button type="button" class="btn-sm" onclick="changeStock(\'' + item.id + "', -1)\">-</button>" +
+              '<input type="number" min="0" value="' + q + '" onchange="setStock(\'' + item.id + '\', this.value)">' +
+              '<button type="button" class="btn-sm" onclick="changeStock(\'' + item.id + "', 1)\">+</button>" +
+            "</div></td>" +
+          "</tr>";
+      }
+      document.getElementById("stock-body").innerHTML = sHtml || '<tr><td colspan="5">No products yet</td></tr>';
+
+      var statuses = ["Pending", "Packed", "Dispatched", "Delivered"];
+      var oHtml = "";
+      for (var o = 0; o < orders.length; o++) {
+        var ord = orders[o];
+        var opts = "";
+        for (var st = 0; st < statuses.length; st++) {
+          var sName = statuses[st];
+          opts += '<option ' + (ord.status === sName ? "selected" : "") + ">" + sName + "</option>";
+        }
+        oHtml +=
+          "<tr>" +
+            "<td>" + ord.id + "</td>" +
+            "<td>" + ord.customer + " (" + ord.phone + ")</td>" +
+            "<td>" + (ord.city || "-") + "</td>" +
+            "<td>" + ord.productName + " (" + ord.size + "x" + ord.qty + ")</td>" +
+            "<td>PKR " + Number(ord.total).toLocaleString() + "</td>" +
+            '<td><select onchange="updateStatus(\'' + ord.id + "', this.value)\">" + opts + "</select></td>" +
+            "<td>" + ord.date + "</td>" +
+            '<td><button class="btn-del" onclick="deleteOrder(\'' + ord.id + '\')">Delete</button></td>' +
+          "</tr>";
+      }
+      document.getElementById("orders-body").innerHTML = oHtml || '<tr><td colspan="8">0 orders yet</td></tr>';
+
+      var uHtml = "";
+      for (var u = 0; u < prods.length; u++) {
+        var pr = prods[u];
+        var count = Array.isArray(pr.images) ? pr.images.length : 1;
+        uHtml +=
+          '<div class="prod-row"><div>' +
+            "<strong>" + pr.name + "</strong>" +
+            '<span class="badge">' + (pr.category || "boys") + "</span>" +
+            '<span class="badge">' + count + (count === 1 ? " Photo" : " Photos") + "</span>" +
+            stockBadge(pr.stock) +
+            (pr.comparePrice ? '<span class="price-old">PKR ' + Number(pr.comparePrice).toLocaleString() + "</span>" : "") +
+            '<span class="price-now">PKR ' + Number(pr.price).toLocaleString() + "</span>" +
+            '<div style="color:var(--muted);font-size:0.78rem;margin-top:3px;">' + (pr.description || "") + "</div>" +
+          '</div><button class="btn-del" onclick="deleteProduct(\'' + pr.id + '\')">Delete</button></div>';
+      }
+      document.getElementById("uploaded-list").innerHTML = uHtml || '<div style="color:var(--muted);">No uploaded products yet</div>';
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    var firebaseConfig = {
+      apiKey: "AIzaSyByLDzjNNbYfX_GE9VNSN5l1wpQB4CsYKI",
+      databaseURL: "https://jhs-clothing-default-rtdb.firebaseio.com",
+      projectId: "jhs-clothing"
+    };
+
+    var app = initializeApp(firebaseConfig);
+    var db = getDatabase(app);
+
+    function refreshPanelIfOpen() {
+      var panel = document.getElementById("panel");
+      if (panel && panel.style.display !== "none" && typeof renderAll === "function") {
+        renderAll();
+      }
+    }
+
+    onValue(ref(db, "presence"), function (snap) {
+      var data = snap.val() || {};
+      var keys = Object.keys(data);
+      latestLiveCount = keys.length;
+
+      var el = document.getElementById("live-count-val");
+      if (el) el.textContent = keys.length;
+
+      var body = document.getElementById("live-body");
+      if (!body) return;
+
+      var html = "";
+      for (var i = 0; i < keys.length; i++) {
+        var id = keys[i];
+        var info = data[id] || {};
+        html +=
+          "<tr>" +
+            "<td><code>" + id + "</code></td>" +
+            "<td>" + (info.city && info.city !== "Unknown" ? info.city : "-") + "</td>" +
+            "<td>" + (info.country && info.country !== "Unknown" ? info.country : "-") + "</td>" +
+            "<td>" + (info.page || "Storefront") + "</td>" +
+            "<td>" + (info.joinedAt ? new Date(info.joinedAt).toLocaleTimeString() : "-") + "</td>" +
+          "</tr>";
+      }
+      body.innerHTML = html || '<tr><td colspan="5">0 active visitors</td></tr>';
+    });
+
+    onValue(ref(db, "traffic"), function (snap) {
+      var fbTraffic = snap.val() || {};
+      var arr = Object.keys(fbTraffic).map(function (key) {
+        var item = fbTraffic[key] || {};
+        item.key = key;
+        item.uid = item.uid || key;
+        return item;
+      });
+      arr.sort(function (a, b) { return (b.lastTs || b.ts || 0) - (a.lastTs || a.ts || 0); });
+      localStorage.setItem("jhs_traffic_v1", JSON.stringify(arr));
+      refreshPanelIfOpen();
+    });
+
+    onValue(ref(db, "products"), function (snap) {
+      var fbProds = snap.val() || {};
+      var arr = Object.keys(fbProds).map(function (k) { return fbProds[k]; });
+      arr.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      localStorage.setItem("jhs_products_v1", JSON.stringify(arr));
+      refreshPanelIfOpen();
+    });
+
+    onValue(ref(db, "orders"), function (snap) {
+      var fbOrders = snap.val() || {};
+      var arr = Object.keys(fbOrders).map(function (k) { return fbOrders[k]; });
+      arr.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      localStorage.setItem("jhs_orders_v1", JSON.stringify(arr));
+      refreshPanelIfOpen();
+    });
+
+    window.syncOrderStatusToFirebase = function (orderId, status) {
+      set(ref(db, "orders/" + orderId + "/status"), status);
+      set(ref(db, "orders/" + orderId + "/updatedAt"), Date.now());
+    };
+    window.deleteOrderFromFirebase = function (orderId) { remove(ref(db, "orders/" + orderId)); };
+    window.clearOrdersInFirebase = function () { remove(ref(db, "orders")); };
+
+    window.saveProductToFirebase = function (prod) { set(ref(db, "products/" + prod.id), prod); };
+    window.updateStockInFirebase = function (id, stock) { set(ref(db, "products/" + id + "/stock"), stock); };
+    window.deleteProductFromFirebase = function (id) { remove(ref(db, "products/" + id)); };
+    window.clearProductsInFirebase = function () { remove(ref(db, "products")); };
+
+    window.deleteTrafficFromFirebase = function (key) { if (key) remove(ref(db, "traffic/" + key)); };
+    window.clearTrafficInFirebase = function () { remove(ref(db, "traffic")); };
+  </script>
+</body>
+</html>
